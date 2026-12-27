@@ -64,6 +64,10 @@
 
  DESINSTALAR: Component > Install Packages... > selecione > Remove.
 
+ DELPHI 13: a IDE limita os paineis encaixados na lateral a cerca de 45% da
+ largura dela. Para um terminal mais largo, encaixe embaixo ou deixe a janela
+ flutuando.
+
 
 --------------------------------------------------------------------------------
  USAR

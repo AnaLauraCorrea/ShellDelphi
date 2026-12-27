@@ -98,6 +98,10 @@ type
     FSbGrabOffset: Integer;
     FRepaintTimer: TTimer;
     FDirty: Boolean;
+    //FIX-XXX - Redimensionamento adiado ate o tamanho estabilizar
+    FResizePending: Boolean;
+    FResizeTick: Cardinal;
+    //FIX-XXX - Final
     FDefaultFG, FDefaultBG: TColor;
     FCursorColor: TColor;
     FPalette: array[0..255] of TColor;
@@ -191,6 +195,9 @@ type
     procedure SelectAll;
     procedure PasteFromClipboard;
     procedure ScrollToBottom;
+    //FIX-XXX - Aplica ja o tamanho atual, sem esperar o arrasto terminar
+    procedure ApplyResize;
+    //FIX-XXX - Final
     // SCROLLBAR-FIX - rolagem por N linhas, usada pela barra e pelo teclado
     procedure ScrollLines(ADelta: Integer);
     // DIAG - despeja o estado interno do scroll na tela
@@ -227,6 +234,9 @@ implementation
 
 const
   ESC = #27;
+  //FIX-XXX - Tempo parado, em ms, para considerar o redimensionamento concluido
+  cResizeDelay = 120;
+  //FIX-XXX - Final
 
 // COMPAT - WM_MOUSEHWHEEL nem sempre esta declarado em Winapi.Messages
 {$IF not declared(WM_MOUSEHWHEEL)}
@@ -1223,13 +1233,28 @@ begin
   if FCharH <= 0 then FCharH := 16;
 end;
 
+//FIX-XXX - Arrastar a borda dispara dezenas de Resize. Cada um realocava os
+// buffers e fazia o ConPTY repintar a tela inteira: o terminal piscava varias
+// vezes e linhas se perdiam. Aqui so marcamos; o RepaintTick aplica no fim.
 procedure TShellTerminal.Resize;
-var
-  NC, NR: Integer;
 begin
   inherited;
   if not HandleAllocated then Exit;
+  FResizePending := True;
+  FResizeTick := GetTickCount;
+  Invalidate2;
+end;
+
+procedure TShellTerminal.ApplyResize;
+var
+  NC, NR: Integer;
+begin
+  FResizePending := False;
+  if not HandleAllocated then Exit;
   RecalcMetrics;
+  // painel recolhido ou em transito no docking: manter o conteudo atual
+  if (ClientHeight < FCharH) or (ClientWidth <= FSbWidth) then Exit;
+//FIX-XXX - Final
   NC := (ClientWidth - FSbWidth - 6) div FCharW;
   NR := ClientHeight div FCharH;
   if NC < 10 then NC := 10;
@@ -1426,6 +1451,10 @@ end;
 
 procedure TShellTerminal.RepaintTick(Sender: TObject);
 begin
+  //FIX-XXX - Subtracao sem sinal: continua certa quando o GetTickCount da a volta
+  if FResizePending and (Cardinal(GetTickCount - FResizeTick) >= cResizeDelay) then
+    ApplyResize;
+  //FIX-XXX - Final
   if FDirty then
   begin
     FDirty := False;

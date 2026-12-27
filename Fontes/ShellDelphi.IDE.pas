@@ -26,6 +26,9 @@ const
   cFormIdent  = 'ShellDelphiTerminal';
   cFormCap    = 'ShellDelphi Terminal';
   cMenuIdent  = 'ShellDelphiViewMenuItem';
+  //FIX-XXX - Largura inicial da janela, ver TShellDelphiFrame.Create
+  cLarguraInicial = 560;
+  //FIX-XXX - Final
 
 type
   // Frame hospedado pela janela dockavel da IDE
@@ -119,6 +122,11 @@ constructor TShellDelphiFrame.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
   Caption := cFormCap;
+  //FIX-XXX - O Delphi 13 limita painel encaixado na lateral a cerca de 45% da
+  // janela da IDE. Com os 900px do dfm ela ja nascia acima do limite e a IDE
+  // recusava qualquer aumento pelo splitter.
+  Width := cLarguraInicial;
+  //FIX-XXX - Final
 
   FShell := TShellDelphi.Create(Self);
   FShell.Parent := Self;

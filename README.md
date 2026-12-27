@@ -68,9 +68,20 @@ Sem alternar de janela, sem perder o contexto, sem copiar caminho de arquivo na 
 
 ---
 
+## Novidades da 1.0.1
+
+- **Delphi 13:** a janela encaixada na lateral volta a aumentar e diminuir pela borda
+- **Redimensionar sem piscar:** o terminal se ajusta uma vez só, quando você para de arrastar
+
+Lista completa no [CHANGELOG](CHANGELOG.md).
+
+---
+
 ## Instalação
 
 > [!IMPORTANT]
+> Requer **Windows 10 versão 1809** ou superior. No Windows 7 e 8 o menu do ShellDelphi não aparece.
+>
 > Feche o RAD Studio **por completo** antes de instalar. Com a IDE aberta o pacote fica travado e não pode ser regravado.
 
 ### Pelo instalador — recomendado
@@ -150,6 +161,12 @@ Quando alguma versão não pode receber o pacote, ele diz o motivo e o que fazer
 | Delphi 13 | ✅ | ✅ |
 
 Toda a API usada está presente em todas essas versões — o código não tem nenhuma ramificação por versão. Encontrou algum problema? [Abra uma issue](../../issues).
+
+### Largura da janela no Delphi 13
+
+O Delphi 13 limita os painéis encaixados na lateral a cerca de 45% da largura da IDE (uns 860 px em Full HD). O limite é da própria IDE e vale para qualquer painel. Para um terminal mais largo, encaixe embaixo ou deixe a janela flutuando.
+
+Se a borda não deixar aumentar, a janela já está acima do limite: diminua até ficar abaixo dele e ela volta a responder nos dois sentidos.
 
 ### Requisitos
 

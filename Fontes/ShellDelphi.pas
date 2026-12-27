@@ -545,6 +545,9 @@ begin
   FTerm.Visible := True;
   FTerm.HandleNeeded;
   Application.ProcessMessages;
+  //FIX-XXX - O pseudoconsole precisa nascer no tamanho final da aba
+  FTerm.ApplyResize;
+  //FIX-XXX - Final
 
   FDirCurto := ExtractFileName(ExcludeTrailingPathDelimiter(AWorkDir));
 
