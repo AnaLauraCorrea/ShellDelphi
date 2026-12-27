@@ -172,6 +172,9 @@ type
   TUpdateProcThreadAttr = function(lpAttributeList: Pointer; dwFlags: DWORD; Attribute: ULONG_PTR;
     lpValue: Pointer; cbSize: SIZE_T; lpPreviousValue: Pointer; lpReturnSize: Pointer): BOOL; stdcall;
   TDeleteProcThreadAttrList = procedure(lpAttributeList: Pointer); stdcall;
+  //FIX-XXX - Carregada em tempo de execucao: o Winapi.Windows do XE3 pode nao declarar
+  TCancelIoEx = function(hFile: THandle; lpOverlapped: Pointer): BOOL; stdcall;
+  //FIX-XXX - Final
 
 var
   _Loaded: Boolean = False;
@@ -181,6 +184,9 @@ var
   _InitAttr: TInitProcThreadAttrList = nil;
   _UpdAttr: TUpdateProcThreadAttr = nil;
   _DelAttr: TDeleteProcThreadAttrList = nil;
+  //FIX-XXX - Compatibilidade com o Delphi XE3
+  _CancelIo: TCancelIoEx = nil;
+  //FIX-XXX - Final
 
 procedure LoadApi;
 var
@@ -196,6 +202,9 @@ begin
   @_InitAttr := GetProcAddress(H, 'InitializeProcThreadAttributeList');
   @_UpdAttr  := GetProcAddress(H, 'UpdateProcThreadAttribute');
   @_DelAttr  := GetProcAddress(H, 'DeleteProcThreadAttributeList');
+  //FIX-XXX - Compatibilidade com o Delphi XE3
+  @_CancelIo := GetProcAddress(H, 'CancelIoEx');
+  //FIX-XXX - Final
 end;
 
 { TPtyReaderThread }
@@ -484,8 +493,10 @@ begin
 
   if Assigned(FReader) then
   begin
-    if FhPipeOut <> INVALID_HANDLE_VALUE then
-      CancelIoEx(FhPipeOut, nil);
+    //FIX-XXX - Compatibilidade com o Delphi XE3
+    if (FhPipeOut <> INVALID_HANDLE_VALUE) and Assigned(_CancelIo) then
+      _CancelIo(FhPipeOut, nil);
+    //FIX-XXX - Final
 
     // O leitor so le do pipe ou dorme; nunca espera a thread principal.
     // Com o pseudoconsole fechado e o I/O cancelado, ele sai sozinho.
@@ -493,7 +504,9 @@ begin
 
     // Depois do WaitFor nada mais e enfileirado: descarta o que sobrou para
     // nenhum closure tocar neste TConPty depois que ele for destruido.
-    TThread.RemoveQueuedEvents(FReader);
+    //FIX-XXX - Forma de dois parametros: existe em todas as versoes suportadas
+    TThread.RemoveQueuedEvents(FReader, nil);
+    //FIX-XXX - Final
     FreeAndNil(FReader);
     FPending := 0;
   end;

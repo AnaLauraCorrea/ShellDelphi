@@ -7,12 +7,14 @@ unit ShellDelphi.Terminal;
 
 interface
 
-// COMPAT - Resumo breve: compilavel do Delphi 10.2 Tokyo ate o Delphi 13.
+// COMPAT - Resumo breve: compilavel do Delphi XE3 (experimental) ate o Delphi 13.
 // Nada aqui depende de RTL especifico de versao; os poucos identificadores
 // que podem faltar nas versoes antigas sao declarados condicionalmente.
-{$IF CompilerVersion < 32.0}
-  {$MESSAGE ERROR 'ShellDelphi requer Delphi 10.2 Tokyo ou superior.'}
+//FIX-XXX - Minimo reduzido do 10.2 Tokyo (32.0) para o XE3 (24.0)
+{$IF CompilerVersion < 24.0}
+  {$MESSAGE ERROR 'ShellDelphi requer Delphi XE3 ou superior.'}
 {$IFEND}
+//FIX-XXX - Final
 // COMPAT - Final
 
 uses
@@ -1963,7 +1965,9 @@ begin
         if not Visible then Exit;
         // COMPAT - lParam e NativeInt: trunca para 32 bits antes de separar
         // X e Y, senao o codigo so funciona em Win32
-        P := SmallPointToPoint(TSmallPoint(Cardinal(Msg.lParam)));
+        //FIX-XXX - Sem SmallPointToPoint, que muda de unit conforme a versao
+        P := Point(SmallInt(LoWord(Cardinal(Msg.lParam))), SmallInt(HiWord(Cardinal(Msg.lParam))));
+        //FIX-XXX - Final
         if WindowFromPoint(P) <> Handle then Exit;
 
         Inc(FDbgWheel);
